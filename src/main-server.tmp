@@ -1,0 +1,27 @@
+use axum::{routing::post, Json, Router};
+use serde::{Deserialize, Serialize};
+
+#[derive(Deserialize, Serialize)]
+struct User {
+    username: String,
+}
+
+#[tokio::main]
+async fn main() {
+    // Definindo as rotas (Parecido com Express)
+    let app = Router::new().route("/user", post(create_user));
+
+    println!("🚀 Servidor rodando em http://localhost:3000");
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    ax_server(app, listener).await;
+}
+
+async fn ax_server(app: Router, listener: tokio::net::TcpListener) {
+    axum::serve(listener, app).await.unwrap();
+}
+
+// O 'Json<User>' valida o corpo da requisição automaticamente
+async fn create_user(Json(payload): Json<User>) -> Json<User> {
+    println!("Recebemos o usuário: {}", payload.username);
+    Json(payload) // Retorna o JSON de volta
+}

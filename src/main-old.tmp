@@ -1,0 +1,35 @@
+use serde::Deserialize;
+use reqwest::blocking::get;
+
+// No Java seria uma Classe/DTO. No Rust é uma Struct.
+// O 'Deserialize' permite que o Serde converta o JSON automaticamente para esta struct.
+#[derive(Deserialize, Debug)]
+struct GithubUser {
+    login: String,
+    public_repos: u32,
+}
+
+fn main() {
+    let url = "https://api.github.com/users/wsoubar";
+
+    // O 'get' retorna um Result. Em vez de try/catch, usamos o 'match' 
+    // ou o operador '?' para lidar com o erro.
+    match buscar_usuario(url) {
+        Ok(user) => println!("Usuário encontrado: {} com {} repositórios!", user.login, user.public_repos),
+        Err(e) => eprintln!("Erro na requisição: {}", e),
+    }
+}
+
+// O tipo de retorno 'Result<T, E>' é o "try/catch" do Rust.
+fn buscar_usuario(url: &str) -> Result<GithubUser, reqwest::Error> {
+    let cliente = reqwest::blocking::Client::builder()
+        .user_agent("MeuAppRust")
+        .build()?; // O '?' diz: "se der erro aqui, retorne o erro imediatamente".
+
+    let resposta = cliente.get(url).send()?;
+    
+    // Converte o corpo do JSON para a struct GithubUser
+    let user: GithubUser = resposta.json()?;
+    
+    Ok(user) // Se chegou aqui, deu tudo certo!
+}
